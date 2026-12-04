@@ -4,7 +4,12 @@ import { notFound } from 'next/navigation';
 import Section from 'src/components/Section';
 import JsonLd from 'src/components/seo/JsonLd';
 import { H2, P } from 'src/components/shared/Text';
-import { formatPostDate, getPost, posts } from 'src/content/writing/posts';
+import {
+  formatPostDate,
+  getPost,
+  getUpdatedAt,
+  posts,
+} from 'src/content/writing/posts';
 import { blogPostingSchema } from 'src/lib/structuredData';
 
 interface PageProps {
@@ -37,6 +42,7 @@ export async function generateMetadata({
       siteName: 'Oliver Murray',
       locale: 'en_US',
       publishedTime: post.publishedAt,
+      modifiedTime: getUpdatedAt(post),
       authors: ['Oliver Murray'],
     },
     twitter: {
@@ -52,11 +58,12 @@ export default async function Page({ params }: PageProps) {
   const post = getPost((await params).slug);
   if (!post) notFound();
 
-  const { Content } = post;
+  const { Content, changelog = [] } = post;
+  const updatedAt = getUpdatedAt(post);
 
   return (
     <Section alignTop>
-      <JsonLd data={blogPostingSchema(post)} />
+      <JsonLd data={blogPostingSchema({ ...post, updatedAt })} />
       <article className="w-full max-w-2xl pt-10 pb-12 md:pt-16 text-neutral-900">
         <Link
           href="/writing"
@@ -69,16 +76,47 @@ export default async function Page({ params }: PageProps) {
             {post.title}
           </H2>
           <P className="mt-3 text-lg text-neutral-900/90">{post.description}</P>
-          <time
-            dateTime={post.publishedAt}
-            className="block mt-2 text-sm text-neutral-700"
-          >
-            {formatPostDate(post.publishedAt)}
-          </time>
+          <p className="mt-2 text-sm text-neutral-700">
+            <time dateTime={post.publishedAt}>
+              {formatPostDate(post.publishedAt)}
+            </time>
+            {updatedAt !== post.publishedAt && (
+              <>
+                {' · Updated '}
+                <time dateTime={updatedAt}>{formatPostDate(updatedAt)}</time>
+              </>
+            )}
+          </p>
         </header>
         <div className="mt-6">
           <Content />
         </div>
+        {changelog.length > 0 && (
+          <section
+            aria-labelledby="post-history"
+            className="pt-6 mt-12 border-t border-solid border-neutral-300"
+          >
+            <h2
+              id="post-history"
+              className="font-heading font-semiBold text-xl leading-tight tracking-[-0.01em] text-neutral-1000"
+            >
+              History
+            </h2>
+            <ul className="mt-4 space-y-2 text-sm leading-6 text-neutral-700">
+              {changelog.map(({ date, note }) => (
+                <li key={date}>
+                  <time dateTime={date}>{formatPostDate(date)}</time>: {note}
+                </li>
+              ))}
+              <li>
+                <time dateTime={post.publishedAt}>
+                  {formatPostDate(post.publishedAt)}
+                </time>
+                : Published.
+              </li>
+            </ul>
+          </section>
+        )}
       </article>
     </Section>
   );

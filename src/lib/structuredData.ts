@@ -48,6 +48,7 @@ export const blogPostingSchema = (post: {
   title: string;
   description: string;
   publishedAt: string;
+  updatedAt: string;
 }) => ({
   '@context': 'https://schema.org',
   '@type': 'BlogPosting',
@@ -55,6 +56,7 @@ export const blogPostingSchema = (post: {
   headline: post.title,
   description: post.description,
   datePublished: post.publishedAt,
+  dateModified: post.updatedAt,
   url: `${SITE_URL}/writing/${post.slug}`,
   mainEntityOfPage: `${SITE_URL}/writing/${post.slug}`,
   author: { '@id': `${SITE_URL}/#person` },

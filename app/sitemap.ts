@@ -1,5 +1,5 @@
 import type { MetadataRoute } from 'next';
-import { posts } from 'src/content/writing/posts';
+import { getUpdatedAt, posts } from 'src/content/writing/posts';
 
 const routes: {
   path: string;
@@ -25,7 +25,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
 
   const writing = posts.map((post) => ({
     url: `https://omurray.dev/writing/${post.slug}`,
-    lastModified: new Date(post.publishedAt),
+    lastModified: new Date(getUpdatedAt(post)),
     changeFrequency: 'yearly' as const,
     priority: 0.6,
   }));
